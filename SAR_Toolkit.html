@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAR Toolkit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;600&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #1c2330;
+    --bg4: #21262d;
+    --border: #30363d;
+    --border2: #3d444d;
+    --accent: #f0a500;
+    --accent2: #e8920a;
+    --accent3: #ffc940;
+    --red: #f85149;
+    --green: #3fb950;
+    --blue: #58a6ff;
+    --purple: #bc8cff;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #6e7681;
+    --font-head: 'Rajdhani', sans-serif;
+    --font-body: 'Source Sans 3', sans-serif;
+    --font-mono: 'Source Code Pro', monospace;
+    --radius: 6px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: var(--font-head);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .logo span { color: var(--text2); font-weight: 400; }
+  .header-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    gap: 4px;
+  }
+  .tab-btn {
+    font-family: var(--font-head);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 12px 20px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* TAB PANELS */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ===== LPB QUERY TAB ===== */
+  .lpb-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    height: calc(100vh - 104px);
+  }
+
+  /* FILTER SIDEBAR */
+  .filter-sidebar {
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 16px;
+  }
+  .filter-sidebar::-webkit-scrollbar { width: 4px; }
+  .filter-sidebar::-webkit-scrollbar-track { background: transparent; }
+  .filter-sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .filter-header {
+    font-family: var(--font-head);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .filter-clear {
+    font-size: 10px;
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: none;
+    letter-spacing: 1px;
+    font-family: var(--font-mono);
+    background: none;
+    border: none;
+    padding: 0;
+  }
+  .filter-clear:hover { color: var(--accent3); }
+
+  .filter-group { margin-bottom: 14px; }
+  .filter-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 5px;
+    display: block;
+  }
+  .filter-select, .filter-input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    padding: 7px 10px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .filter-select:focus, .filter-input:focus { border-color: var(--accent); }
+  .filter-select option { background: var(--bg3); }
+
+  .filter-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 14px 0;
+  }
+
+  /* RESULTS AREA */
+  .results-area {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .stat-value {
+    font-family: var(--font-head);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .stat-divider { width: 1px; height: 24px; background: var(--border); }
+
+  .export-btn {
+    margin-left: auto;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: var(--radius);
+    padding: 6px 14px;
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .export-btn:hover { background: var(--accent3); }
+
+  /* CHARTS ROW */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .chart-card {
+    background: var(--bg2);
+    padding: 12px 16px;
+  }
+  .chart-title {
+    font-family: var(--font-head);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+  .bar-chart { display: flex; flex-direction: column; gap: 4px; }
+  .bar-row { display: flex; align-items: center; gap: 8px; }
+  .bar-label { font-size: 11px; color: var(--text2); width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 8px; background: var(--bg4); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
+  .bar-count { font-family: var(--font-mono); font-size: 10px; color: var(--text3); width: 30px; text-align: right; }
+
+  /* RESULTS TABLE */
+  .results-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+  }
+  .results-scroll::-webkit-scrollbar { width: 6px; }
+  .results-scroll::-webkit-scrollbar-track { background: transparent; }
+  .results-scroll::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  .results-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .results-table th {
+    background: var(--bg3);
+    color: var(--text3);
+    font-family: var(--font-head);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 8px 12px;
+    text-align: left;
+    position: sticky;
+    top: 0;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .results-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .results-table tr:hover td { background: var(--bg3); cursor: pointer; }
+
+  .outcome-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .outcome-alive { background: rgba(63,185,80,0.15); color: var(--green); border: 1px solid rgba(63,185,80,0.3); }
+  .outcome-deceased { background: rgba(248,81,73,0.15); color: var(--red); border: 1px solid rgba(248,81,73,0.3); }
+  .outcome-critical { background: rgba(255,201,64,0.15); color: var(--accent3); border: 1px solid rgba(255,201,64,0.3); }
+  .outcome-notfound { background: rgba(139,148,158,0.15); color: var(--text2); border: 1px solid var(--border); }
+
+  /* LOADING / EMPTY */
+  .loading-state, .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    color: var(--text3);
+    gap: 12px;
+  }
+  .loading-state .spinner {
+    width: 32px; height: 32px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .empty-icon { font-size: 32px; }
+  .empty-text { font-family: var(--font-head); font-size: 14px; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* ROW DETAIL MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    width: 100%;
+    max-width: 700px;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow);
+  }
+  .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: var(--bg2);
+  }
+  .modal-title {
+    font-family: var(--font-head);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .modal-close {
+    background: none; border: none; color: var(--text2);
+    font-size: 20px; cursor: pointer; line-height: 1;
+  }
+  .modal-close:hover { color: var(--text); }
+  .modal-body { padding: 20px; }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .detail-item { }
+  .detail-item.full { grid-column: 1 / -1; }
+  .detail-key {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text3);
+    margin-bottom: 3px;
+  }
+  .detail-val {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .detail-val.comment {
+    background: var(--bg3);
+    border-left: 3px solid var(--accent);
+    padding: 8px 12px;
+    border-radius: 0 4px 4px 0;
+    font-size: 12px;
+    white-space: pre-wrap;
+  }
+
+  /* ===== CALCULATIONS TAB ===== */
+  .calc-layout {
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
+  .calc-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .calc-card:hover { border-color: var(--border2); }
+  .calc-card-header {
+    background: var(--bg3);
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .calc-icon {
+    width: 32px; height: 32px;
+    background: rgba(240,165,0,0.1);
+    border: 1px solid rgba(240,165,0,0.3);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .calc-card-title {
+    font-family: var(--font-head);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .calc-card-body { padding: 16px 18px; }
+  .calc-hint {
+    font-size: 12px;
+    color: var(--text3);
+    line-height: 1.5;
+    margin-bottom: 14px;
+    padding: 8px 10px;
+    background: var(--bg3);
+    border-left: 2px solid var(--border2);
+    border-radius: 0 4px 4px 0;
+  }
+  .calc-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+  .calc-field { flex: 1; min-width: 80px; }
+  .calc-field label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text3);
+    margin-bottom: 4px;
+  }
+  .calc-input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 7px 10px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .calc-input:focus { border-color: var(--accent); }
+  .calc-input.result {
+    background: rgba(240,165,0,0.06);
+    border-color: rgba(240,165,0,0.3);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .calc-select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    padding: 7px 10px;
+    outline: none;
+  }
+  .calc-btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: var(--radius);
+    padding: 8px 16px;
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .calc-btn:hover { background: var(--accent3); }
+  .calc-btn.secondary {
+    background: var(--bg4);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .calc-btn.secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .calc-result-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-top: 10px;
+    display: none;
+  }
+  .calc-result-box.show { display: block; }
+  .calc-result-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text3);
+    margin-bottom: 4px;
+  }
+  .calc-result-value {
+    font-family: var(--font-head);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+  .calc-result-sub {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+  .calc-results-multi {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .calc-result-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    text-align: center;
+  }
+  .calc-result-item .val {
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .calc-result-item .lbl {
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+  .copy-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 10px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    transition: all 0.2s;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* GPS card special */
+  .gps-format-block {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-bottom: 8px;
+  }
+  .gps-format-title {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text3);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .gps-inputs { display: flex; gap: 6px; }
+  .gps-inputs .calc-input { flex: 1; }
+  .gps-output {
+    background: rgba(240,165,0,0.06);
+    border: 1px solid rgba(240,165,0,0.2);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* LPB Stats card */
+  .lpb-stat-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .lpb-stat-row:last-child { border-bottom: none; }
+  .lpb-stat-name { flex: 1; font-size: 12px; color: var(--text); }
+  .lpb-stat-pct {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+    width: 40px;
+    text-align: right;
+  }
+  .lpb-stat-bar { flex: 2; height: 4px; background: var(--bg4); border-radius: 2px; }
+  .lpb-stat-fill { height: 100%; background: var(--accent); border-radius: 2px; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .lpb-layout { grid-template-columns: 1fr; height: auto; }
+    .filter-sidebar { max-height: 300px; }
+    .charts-row { grid-template-columns: 1fr; }
+    .calc-grid { grid-template-columns: 1fr; }
+    .detail-grid { grid-template-columns: 1fr; }
+    .calc-results-multi { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SAR <span>/</span> Toolkit</div>
+  <div class="header-badge">SEARCH & RESCUE REFERENCE</div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('lpb')">LPB Query</button>
+  <button class="tab-btn" onclick="switchTab('calc')">SAR Calculations</button>
+</div>
+
+<!-- ===== LPB QUERY TAB ===== -->
+<div id="tab-lpb" class="tab-panel active">
+  <div class="lpb-layout">
+
+    <!-- FILTER SIDEBAR -->
+    <div class="filter-sidebar">
+      <div class="filter-header">
+        Filters
+        <button class="filter-clear" onclick="clearFilters()">CLEAR ALL</button>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Category</label>
+        <select class="filter-select" id="f-category" onchange="applyFilters()">
+          <option value="">All categories</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Outcome</label>
+        <select class="filter-select" id="f-outcome" onchange="applyFilters()">
+          <option value="">All outcomes</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">State</label>
+        <select class="filter-select" id="f-state" onchange="applyFilters()">
+          <option value="">All states</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Terrain</label>
+        <select class="filter-select" id="f-terrain" onchange="applyFilters()">
+          <option value="">All terrain</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Age Group</label>
+        <select class="filter-select" id="f-age" onchange="applyFilters()">
+          <option value="">All ages</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Alone / With Others</label>
+        <select class="filter-select" id="f-alone" onchange="applyFilters()">
+          <option value="">All</option>
+          <option value="Alone">Alone</option>
+          <option value="With others">With others</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Distance Travelled</label>
+        <select class="filter-select" id="f-distance" onchange="applyFilters()">
+          <option value="">All distances</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Time Missing</label>
+        <select class="filter-select" id="f-time" onchange="applyFilters()">
+          <option value="">All durations</option>
+        </select>
+      </div>
+
+      <div class="filter-divider"></div>
+
+      <div class="filter-header">Behavioural Factors</div>
+
+      <div class="filter-group">
+        <label class="filter-label">Knew They Were Lost</label>
+        <select class="filter-select" id="f-knew" onchange="applyFilters()">
+          <option value="">Any</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+          <option value="Unknown">Unknown</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Attempted Self Help</label>
+        <select class="filter-select" id="f-self-help" onchange="applyFilters()">
+          <option value="">Any</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Drugs / Alcohol</label>
+        <select class="filter-select" id="f-drugs" onchange="applyFilters()">
+          <option value="">Any</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Previously Lost</label>
+        <select class="filter-select" id="f-prev" onchange="applyFilters()">
+          <option value="">Any</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Extreme Temperatures</label>
+        <select class="filter-select" id="f-temps" onchange="applyFilters()">
+          <option value="">Any</option>
+          <option value="above">Above 35°C</option>
+          <option value="below">Below 10°C</option>
+          <option value="immersed">Immersed in water</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Paradoxical Undressing</label>
+        <select class="filter-select" id="f-undress" onchange="applyFilters()">
+          <option value="">Any</option>
+          <option value="Naked">Naked</option>
+          <option value="Partially clothed">Partially clothed</option>
+          <option value="Had discarded">Had discarded clothing</option>
+        </select>
+      </div>
+
+      <div class="filter-divider"></div>
+
+      <div class="filter-group">
+        <label class="filter-label">Search Comments</label>
+        <input type="text" class="filter-input" id="f-search" placeholder="Keyword search..." oninput="applyFilters()">
+      </div>
+    </div>
+
+    <!-- RESULTS AREA -->
+    <div class="results-area">
+
+      <!-- STATS BAR -->
+      <div class="stats-bar">
+        <div class="stat-item">
+          <span class="stat-value" id="stat-total">—</span>
+          <span class="stat-label">Records</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-value" id="stat-deceased">—</span>
+          <span class="stat-label">Deceased</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-value" id="stat-pct-deceased">—</span>
+          <span class="stat-label">% Deceased</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-value" id="stat-notfound">—</span>
+          <span class="stat-label">Not Found</span>
+        </div>
+        <button class="export-btn" onclick="exportReport()">⬇ Export PDF</button>
+      </div>
+
+      <!-- CHARTS -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-title">Top Categories</div>
+          <div class="bar-chart" id="chart-category"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Distance Travelled</div>
+          <div class="bar-chart" id="chart-distance"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Terrain</div>
+          <div class="bar-chart" id="chart-terrain"></div>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <div class="results-scroll">
+        <div id="results-loading" class="loading-state">
+          <div class="spinner"></div>
+          <span>Loading dataset...</span>
+        </div>
+        <div id="results-empty" class="empty-state" style="display:none">
+          <span class="empty-icon">🔍</span>
+          <span class="empty-text">No records match filters</span>
+        </div>
+        <table class="results-table" id="results-table" style="display:none">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Outcome</th>
+              <th>State</th>
+              <th>Age</th>
+              <th>Alone</th>
+              <th>Terrain</th>
+              <th>Distance</th>
+              <th>Time Missing</th>
+              <th>Where Found</th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== CALCULATIONS TAB ===== -->
+<div id="tab-calc" class="tab-panel">
+  <div class="calc-layout">
+    <div class="calc-grid">
+
+      <!-- 1. TIME SPEED DISTANCE -->
+      <div class="calc-card">
+        <div class="calc-card-header">
+          <div class="calc-icon">⏱</div>
+          <div class="calc-card-title">Time / Speed / Distance</div>
+        </div>
+        <div class="calc-card-body">
+          <div class="calc-hint">Enter any two values to calculate the third. Used for estimating search team coverage, subject travel times, and operational planning.</div>
+          <div class="calc-row">
+            <div class="calc-field">
+              <label>Distance (km)</label>
+              <input class="calc-input" id="tsd-dist" type="number" min="0" step="0.1" placeholder="—" oninput="calcTSD()">
+            </div>
+            <div class="calc-field">
+              <label>Speed (km/h)</label>
+              <input class="calc-input" id="tsd-speed" type="number" min="0" step="0.1" placeholder="—" oninput="calcTSD()">
+            </div>
+            <div class="calc-field">
+              <label>Time (hours)</label>
+              <input class="calc-input" id="tsd-time" type="number" min="0" step="0.1" placeholder="—" oninput="calcTSD()">
+            </div>
+          </div>
+          <div class="calc-result-box" id="tsd-result">
+            <div class="calc-result-label">Result</div>
+            <div class="calc-result-value" id="tsd-result-val"></div>
+            <div class="calc-result-sub" id="tsd-result-sub"></div>
+          </div>
+          <div style="margin-top:8px">
+            <button class="calc-btn secondary" onclick="clearTSD()">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. POA -->
+      <div class="calc-card">
+        <div class="calc-card-header">
+          <div class="calc-icon">📊</div>
+          <div class="calc-card-title">Probability of Area (POA)</div>
+        </div>
+        <div class="calc-card-body">
+          <div class="calc-hint">POA is the probability the subject is in a given search segment. All segment POAs must sum to 100%. Assign higher POA to areas matching LPB for the subject's category.</div>
+          <div id="poa-segments">
+            <div class="calc-row poa-seg">
+              <div class="calc-field"><label>Segment</label><input class="calc-input" value="Segment 1" placeholder="Name"></div>
+              <div class="calc-field"><label>POA %</label><input class="calc-input" type="number" min="0" max="100" placeholder="0" oninput="calcPOA()"></div>
+            </div>
+            <div class="calc-row poa-seg">
+              <div class="calc-field"><label>&nbsp;</label><input class="calc-input" value="Segment 2" placeholder="Name"></div>
+              <div class="calc-field"><label>&nbsp;</label><input class="calc-input" type="number" min="0" max="100" placeholder="0" oninput="calcPOA()"></div>
+            </div>
+            <div class="calc-row poa-seg">
+              <div class="calc-field"><label>&nbsp;</label><input class="calc-input" value="Segment 3" placeholder="Name"></div>
+              <div class="calc-field"><label>&nbsp;</label><input class="calc-input" type="number" min="0" max="100" placeholder="0" oninput="calcPOA()"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="calc-btn secondary" onclick="addPOASegment()">+ Add Segment</button>
+          </div>
+          <div class="calc-result-box show" style="margin-top:10px">
+            <div class="calc-result-label">Total POA</div>
+            <div class="calc-result-value" id="poa-total">0%</div>
+            <div class="calc-result-sub" id="poa-status">Add segments to reach 100%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. POD -->
+      <div class="calc-card">
+        <div class="calc-card-header">
+          <div class="calc-icon">👁</div>
+          <div class="calc-card-title">Probability of Detection (POD)</div>
+        </div>
+        <div class="calc-card-body">
+          <div class="calc-hint">POD = 1 − e^(−W×L/A). Where W is effective sweep width, L is track length covered, and A is the segment area. Higher POD means more thorough coverage.</div>
+          <div class="calc-row">
+            <div class="calc-field">
+              <label>Sweep Width W (m)</label>
+              <input class="calc-input" id="pod-w" type="number" min="0" step="1" placeholder="e.g. 20" oninput="calcPOD()">
+            </div>
+            <div class="calc-field">
+              <label>Track Length L (m)</label>
+              <input class="calc-input" id="pod-l" type="number" min="0" step="10" placeholder="e.g. 5000" oninput="calcPOD()">
+            </div>
+          </div>
+          <div class="calc-row">
+            <div class="calc-field">
+              <label>Segment Area A (m²)</label>
+              <input class="calc-input" id="pod-a" type="number" min="0" step="100" placeholder="e.g. 50000" oninput="calcPOD()">
+            </div>
+          </div>
+          <div class="calc-result-box" id="pod-result">
+            <div class="calc-result-label">POD</div>
+            <div class="calc-result-value" id="pod-result-val"></div>
+            <div class="calc-result-sub" id="pod-result-sub"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. SWEEP WIDTH & LINE SPACING -->
+      <div class="calc-card">
+        <div class="calc-card-header">
+          <div class="calc-icon">📐</div>
+          <div class="calc-card-title">Sweep Width & Line Spacing</div>
+        </div>
+        <div class="calc-card-body">
+          <div class="calc-hint">Calculate track spacing for parallel line searches. Spacing = Sweep Width / Coverage Factor. A coverage factor of 1.0 gives theoretical optimal detection.</div>
+          <div class="calc-row">
+            <div class="calc-field">
+              <label>Sweep Width (m)</label>
+              <input class="calc-input" id="sw-width" type="number" min="1" placeholder="e.g. 20" oninput="calcSweep()">
+            </div>
+            <div class="calc-field">
+              <label>Coverage Factor C</label>
+              <input class="calc-input" id="sw-coverage" type="number" min="0.1" max="3" step="0.1" placeholder="e.g. 1.0" oninput="calcSweep()">
+            </div>
+          </div>
+          <div class="calc-row">
+            <div class="calc-field">
+              <label>Area to Search (m²)</label>
+              <input class="calc-input" id="sw-area" type="number" min="1" placeholder="e.g. 100000" oninput="calcSweep()">
+            </div>
+          </div>
+          <div id="sweep-results" class="calc-results-multi" style="display:none">
+            <div class="calc-result-item"><div class="val" id="sw-spacing">—</div><div class="lbl">Track Spacing (m)</div></div>
+            <div class="calc-result-item"><div class="val" id="sw-tracklen">—</div><div class="lbl">Total Track (km)</div></div>
+            <div class="calc-result-item"><div class="val" id="sw-pod">—</div><div class="lbl">Est. POD</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. RESOURCE PLANNING -->
+      <div class="calc-card">
+        <div class="calc-card-header">
+          <div class="calc-icon">👥</div>
+          <div class="calc-card-title">Resource Planning</div>
+        </div>
+        <div class="calc-card-body">
+          <div class="calc-hint">Estimate how many searchers and time are needed to cover an area at a given spacing and walking speed. Useful for briefing planning and resource requests.</div>
+          <div class="calc-row">
+            <div class="calc-field">
+              <label>Area (km²)</label>
+              <input class="calc-input" id="rp-area" type="number" min="0.01" step="0.1" placeholder="e.g. 2.5" oninput="calcResources()">
+            </div>
+            <div class="calc-field">
+              <label>Spacing (m)</label>
+              <input class="calc-input" id="rp-spacing" type="number" min="1" placeholder="e.g. 10" oninput="calcResources()">
+            </div>
+          </div>
+          <div class="calc-row">
+            <div class="calc-field">
+              <label>Walk Speed (km/h)</label>
+              <input class="calc-input" id="rp-speed" type="number" min="0.5" step="0.5" placeholder="e.g. 2.5" oninput="calcResources()">
+            </div>
+            <div class="calc-field">
+              <label>Searchers Available</label>
+              <input class="calc-input" id="rp-people" type="number" min="1" placeholder="e.g. 10" oninput="calcResources()">
+            </div>
+          </div>
+          <div id="rp-results" class="calc-results-multi" style="display:none">
+            <div class="calc-result-item"><div class="val" id="rp-total-track">—</div><div class="lbl">Total Track (km)</div></div>
+            <div class="calc-result-item"><div class="val" id="rp-hours">—</div><div class="lbl">Hours (full team)</div></div>
+            <div class="calc-result-item"><div class="val" id="rp-person-hrs">—</div><div class="lbl">Person-Hours</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. LPB STATISTICS -->
+      <div class="calc-card">
+        <div class="calc-card-header">
+          <div class="calc-icon">📈</div>
+          <div class="calc-card-title">LPB Statistics</div>
+        </div>
+        <div class="calc-card-body">
+          <div class="calc-hint">Live statistics from the LPB dataset. Select a category to see distance travelled distribution and key outcome metrics.</div>
+          <div class="calc-row">
+            <div class="calc-field">
+              <label>Category</label>
+              <select class="calc-select" id="lpb-stat-cat" onchange="calcLPBStats()">
+                <option value="">Select category...</option>
+              </select>
+            </div>
+          </div>
+          <div id="lpb-stat-results" style="display:none;margin-top:10px">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px">
+              <div class="calc-result-item"><div class="val" id="lpb-n">—</div><div class="lbl">Records</div></div>
+              <div class="calc-result-item"><div class="val" id="lpb-pct-dec">—</div><div class="lbl">% Deceased</div></div>
+              <div class="calc-result-item"><div class="val" id="lpb-pct-alone">—</div><div class="lbl">% Alone</div></div>
+            </div>
+            <div class="chart-title" style="margin-bottom:6px;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Distance Distribution</div>
+            <div id="lpb-stat-bars"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. GPS COORDINATE CONVERTER -->
+      <div class="calc-card" style="grid-column: span 1">
+        <div class="calc-card-header">
+          <div class="calc-icon">📍</div>
+          <div class="calc-card-title">GPS Coordinate Converter</div>
+        </div>
+        <div class="calc-card-body">
+          <div class="calc-hint">Convert between Decimal Degrees (DD), Degrees Decimal Minutes (DDM), and Degrees Minutes Seconds (DMS). Enter coordinates in any format to convert.</div>
+
+          <!-- DD INPUT -->
+          <div class="gps-format-block">
+            <div class="gps-format-title">
+              <span>DD — Decimal Degrees</span>
+              <span style="font-size:10px;color:var(--text3)">e.g. GPS devices, Google Maps</span>
+            </div>
+            <div class="gps-inputs">
+              <input class="calc-input" id="dd-lat" placeholder="Lat: -19.258341" oninput="convertFromDD()">
+              <input class="calc-input" id="dd-lon" placeholder="Lon: 146.821234" oninput="convertFromDD()">
+            </div>
+          </div>
+
+          <!-- DDM INPUT -->
+          <div class="gps-format-block">
+            <div class="gps-format-title">
+              <span>DDM — Degrees Decimal Minutes</span>
+              <span style="font-size:10px;color:var(--text3)">e.g. Marine GPS, aviation</span>
+            </div>
+            <div class="gps-inputs">
+              <input class="calc-input" id="ddm-lat" placeholder="19° 15.5005' S" oninput="convertFromDDM()">
+              <input class="calc-input" id="ddm-lon" placeholder="146° 49.274' E" oninput="convertFromDDM()">
+            </div>
+          </div>
+
+          <!-- DMS INPUT -->
+          <div class="gps-format-block">
+            <div class="gps-format-title">
+              <span>DMS — Degrees Minutes Seconds</span>
+              <span style="font-size:10px;color:var(--text3)">e.g. Topo maps, radio comms</span>
+            </div>
+            <div class="gps-inputs">
+              <input class="calc-input" id="dms-lat" placeholder="19° 15' 30.03&quot; S" oninput="convertFromDMS()">
+              <input class="calc-input" id="dms-lon" placeholder="146° 49' 16.44&quot; E" oninput="convertFromDMS()">
+            </div>
+          </div>
+
+          <div style="margin-top:8px">
+            <button class="calc-btn secondary" onclick="clearGPS()">Clear All</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ROW DETAIL MODAL -->
+<div class="modal-overlay" id="row-modal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Incident Detail</div>
+      <button class="modal-close" onclick="closeModalDirect()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-grid" id="modal-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== SUPABASE CONFIG =====
+const SB_URL = 'https://kfvpogmlkqlprcskpavc.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtmdnBvZ21sa3FscHJjc2twYXZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY5OTM4MTIsImV4cCI6MjA5MjU2OTgxMn0.V3s4Zw91i2mj64FEuCqBNfSS2HCCd3bTJ-hVwe8H8FU';
+
+// ===== STATE =====
+let allData = [];
+let filteredData = [];
+
+// ===== TAB SWITCHING =====
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ===== SUPABASE FETCH =====
+async function sbFetch(path, params = {}) {
+  const url = new URL(SB_URL + '/rest/v1/' + path);
+  Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+  const res = await fetch(url, {
+    headers: {
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY,
+      'Accept': 'application/json'
+    }
+  });
+  if (!res.ok) throw new Error('Fetch failed: ' + res.status);
+  return res.json();
+}
+
+// ===== LOAD DATA =====
+async function loadData() {
+  try {
+    // Load all records (Supabase default limit is 1000, need to page)
+    let all = [];
+    let offset = 0;
+    const pageSize = 1000;
+    while (true) {
+      const batch = await sbFetch('lpb_incidents', {
+        select: '*',
+        order: 'timestamp.desc',
+        limit: pageSize,
+        offset: offset
+      });
+      all = all.concat(batch);
+      if (batch.length < pageSize) break;
+      offset += pageSize;
+    }
+    allData = all;
+    filteredData = [...allData];
+    populateFilterOptions();
+    applyFilters();
+    populateLPBStatsCategoryDropdown();
+  } catch (e) {
+    document.getElementById('results-loading').innerHTML =
+      '<span class="empty-icon">⚠️</span><span class="empty-text">Failed to load data — check connection</span>';
+    console.error(e);
+  }
+}
+
+// ===== POPULATE FILTER DROPDOWNS =====
+function populateFilterOptions() {
+  const fields = {
+    'f-category': 'category',
+    'f-outcome': 'outcome',
+    'f-state': 'state',
+    'f-terrain': 'terrain',
+    'f-age': 'age_group',
+    'f-distance': 'distance_travelled',
+    'f-time': 'time_missing'
+  };
+
+  // Distance order helper
+  const distOrder = ['100m','200m','300m','400m','500m','600m','700m','800m','900m',
+    '1k - 2k','2k - 3k','3k -4k','4k-5k','5k -6k','6k - 7k','7k - 8k','8k - 9k',
+    '9k - 10k','10k -15k','15k - 20k','20k - 30k','30k - 40k','Over 40k'];
+
+  Object.entries(fields).forEach(([id, field]) => {
+    const sel = document.getElementById(id);
+    const firstOpt = sel.options[0];
+    sel.innerHTML = '';
+    sel.appendChild(firstOpt);
+    let vals = [...new Set(allData.map(r => r[field]).filter(Boolean))].sort();
+    if (field === 'distance_travelled') {
+      vals = distOrder.filter(d => vals.includes(d));
+    }
+    vals.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v; opt.textContent = v;
+      sel.appendChild(opt);
+    });
+  });
+}
+
+// ===== APPLY FILTERS =====
+function applyFilters() {
+  const cat = document.getElementById('f-category').value;
+  const outcome = document.getElementById('f-outcome').value;
+  const state = document.getElementById('f-state').value;
+  const terrain = document.getElementById('f-terrain').value;
+  const age = document.getElementById('f-age').value;
+  const alone = document.getElementById('f-alone').value;
+  const dist = document.getElementById('f-distance').value;
+  const time = document.getElementById('f-time').value;
+  const knew = document.getElementById('f-knew').value;
+  const selfHelp = document.getElementById('f-self-help').value;
+  const drugs = document.getElementById('f-drugs').value;
+  const prev = document.getElementById('f-prev').value;
+  const temps = document.getElementById('f-temps').value;
+  const undress = document.getElementById('f-undress').value;
+  const search = document.getElementById('f-search').value.toLowerCase();
+
+  filteredData = allData.filter(r => {
+    if (cat && r.category !== cat) return false;
+    if (outcome && r.outcome !== outcome) return false;
+    if (state && r.state !== state) return false;
+    if (terrain && r.terrain !== terrain) return false;
+    if (age && r.age_group !== age) return false;
+    if (alone && r.alone_or_with !== alone) return false;
+    if (dist && r.distance_travelled !== dist) return false;
+    if (time && r.time_missing !== time) return false;
+    if (knew && r.knew_lost !== knew) return false;
+    if (selfHelp && r.attempted_self_help !== selfHelp) return false;
+    if (drugs && r.drugs_alcohol !== drugs) return false;
+    if (prev && r.previously_lost !== prev) return false;
+    if (temps) {
+      if (!r.extreme_temps) return false;
+      if (temps === 'above' && !r.extreme_temps.includes('above')) return false;
+      if (temps === 'below' && !r.extreme_temps.includes('below')) return false;
+      if (temps === 'immersed' && !r.extreme_temps.toLowerCase().includes('immersed')) return false;
+    }
+    if (undress && r.paradoxical_undressing) {
+      if (!r.paradoxical_undressing.includes(undress)) return false;
+    } else if (undress && !r.paradoxical_undressing) return false;
+    if (search) {
+      const hay = [r.category, r.outcome, r.state, r.terrain, r.general_comments,
+        r.tendencies, r.characteristics, r.located_by].join(' ').toLowerCase();
+      if (!hay.includes(search)) return false;
+    }
+    return true;
+  });
+
+  renderStats();
+  renderCharts();
+  renderTable();
+}
+
+function clearFilters() {
+  document.querySelectorAll('.filter-select').forEach(s => s.selectedIndex = 0);
+  document.getElementById('f-search').value = '';
+  applyFilters();
+}
+
+// ===== RENDER STATS =====
+function renderStats() {
+  const total = filteredData.length;
+  const deceased = filteredData.filter(r => r.outcome === 'Deceased').length;
+  const notFound = filteredData.filter(r => r.outcome === 'Not found').length;
+  const pct = total > 0 ? ((deceased / total) * 100).toFixed(1) + '%' : '—';
+  document.getElementById('stat-total').textContent = total.toLocaleString();
+  document.getElementById('stat-deceased').textContent = deceased.toLocaleString();
+  document.getElementById('stat-pct-deceased').textContent = pct;
+  document.getElementById('stat-notfound').textContent = notFound.toLocaleString();
+}
+
+// ===== RENDER CHARTS =====
+function renderBarChart(containerId, data, maxItems = 7) {
+  const container = document.getElementById(containerId);
+  if (!data.length) { container.innerHTML = '<div style="color:var(--text3);font-size:11px">No data</div>'; return; }
+  const sorted = [...data].sort((a, b) => b.count - a.count).slice(0, maxItems);
+  const max = sorted[0].count;
+  container.innerHTML = sorted.map(item => `
+    <div class="bar-row">
+      <div class="bar-label" title="${item.label}">${item.label}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(item.count/max*100).toFixed(1)}%"></div></div>
+      <div class="bar-count">${item.count}</div>
+    </div>
+  `).join('');
+}
+
+function renderCharts() {
+  // Category chart
+  const catCounts = {};
+  filteredData.forEach(r => { if (r.category) catCounts[r.category] = (catCounts[r.category] || 0) + 1; });
+  renderBarChart('chart-category', Object.entries(catCounts).map(([label, count]) => ({label, count})));
+
+  // Distance chart
+  const distOrder = ['100m','200m','300m','400m','500m','600m','700m','800m','900m',
+    '1k - 2k','2k - 3k','3k -4k','4k-5k','5k -6k','7k - 8k','8k - 9k',
+    '9k - 10k','10k -15k','15k - 20k','20k - 30k','30k - 40k','Over 40k'];
+  const distCounts = {};
+  filteredData.forEach(r => { if (r.distance_travelled && r.distance_travelled !== 'Select') distCounts[r.distance_travelled] = (distCounts[r.distance_travelled] || 0) + 1; });
+  const distData = distOrder.filter(d => distCounts[d]).map(d => ({label: d, count: distCounts[d]}));
+  renderBarChart('chart-distance', distData, 10);
+
+  // Terrain chart
+  const terrCounts = {};
+  filteredData.forEach(r => { if (r.terrain) terrCounts[r.terrain] = (terrCounts[r.terrain] || 0) + 1; });
+  renderBarChart('chart-terrain', Object.entries(terrCounts).map(([label, count]) => ({label, count})));
+}
+
+// ===== RENDER TABLE =====
+function renderTable() {
+  const loading = document.getElementById('results-loading');
+  const empty = document.getElementById('results-empty');
+  const table = document.getElementById('results-table');
+  const tbody = document.getElementById('results-tbody');
+
+  loading.style.display = 'none';
+
+  if (!filteredData.length) {
+    empty.style.display = 'flex';
+    table.style.display = 'none';
+    return;
+  }
+
+  empty.style.display = 'none';
+  table.style.display = 'table';
+
+  tbody.innerHTML = filteredData.slice(0, 500).map((r, i) => {
+    const date = r.timestamp ? r.timestamp.substring(0, 10) : '—';
+    const outClass = r.outcome === 'Deceased' ? 'outcome-deceased' :
+      r.outcome && r.outcome.includes('Critical') ? 'outcome-critical' :
+      r.outcome === 'Not found' ? 'outcome-notfound' : 'outcome-alive';
+    const outShort = r.outcome === 'Alive (Fit and well)' ? 'Alive — Well' :
+      r.outcome === 'Alive (Required medical attention)' ? 'Alive — Medical' :
+      r.outcome === 'Alive (Critical condition/may not survive)' ? 'Critical' :
+      r.outcome === 'Not found' ? 'Not Found' :
+      r.outcome || '—';
+    return `<tr onclick="showDetail(${i})">
+      <td>${date}</td>
+      <td>${r.category || '—'}</td>
+      <td><span class="outcome-badge ${outClass}">${outShort}</span></td>
+      <td>${r.state || '—'}</td>
+      <td>${r.age_group || '—'}</td>
+      <td>${r.alone_or_with || '—'}</td>
+      <td>${r.terrain || '—'}</td>
+      <td>${r.distance_travelled || '—'}</td>
+      <td>${r.time_missing ? r.time_missing.replace('.','') : '—'}</td>
+      <td>${r.where_located || '—'}</td>
+    </tr>`;
+  }).join('');
+
+  if (filteredData.length > 500) {
+    tbody.innerHTML += `<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:12px;font-size:11px">Showing first 500 of ${filteredData.length} records. Refine filters to see more.</td></tr>`;
+  }
+}
+
+// ===== ROW DETAIL MODAL =====
+function showDetail(idx) {
+  const r = filteredData[idx];
+  if (!r) return;
+  document.getElementById('modal-title').textContent =
+    (r.category || 'Unknown') + ' — ' + (r.state || '') + ' ' + (r.timestamp ? r.timestamp.substring(0,10) : '');
+
+  const fields = [
+    ['Outcome', r.outcome],
+    ['Category', r.category],
+    ['Date', r.timestamp ? r.timestamp.substring(0,16).replace('T',' ') : null],
+    ['State', r.state],
+    ['Age Group', r.age_group],
+    ['Alone / With Others', r.alone_or_with],
+    ['Terrain', r.terrain],
+    ['Where Located', r.where_located],
+    ['Distance Travelled', r.distance_travelled],
+    ['Time Missing', r.time_missing],
+    ['Vehicle Involved', r.vehicle_involved],
+    ['Knew They Were Lost', r.knew_lost],
+    ['Attempted Self Help', r.attempted_self_help],
+    ['Responded to Commands', r.responded_to_commands],
+    ['Drugs / Alcohol', r.drugs_alcohol],
+    ['Left Clues', r.left_clues],
+    ['Previously Lost', r.previously_lost],
+    ['Aware Being Searched', r.aware_searched],
+    ['Found in Confined Space', r.found_confined_space],
+    ['Extreme Temperatures', r.extreme_temps],
+    ['Clothing / Undressing', r.paradoxical_undressing],
+    ['Cause of Death', r.cause_of_death],
+    ['Located By', r.located_by],
+    ['Search Resources', r.search_resources],
+    ['Characteristics', r.characteristics],
+    ['Tendencies', r.tendencies],
+  ];
+
+  let html = '';
+  fields.forEach(([key, val]) => {
+    if (!val) return;
+    html += `<div class="detail-item"><div class="detail-key">${key}</div><div class="detail-val">${val}</div></div>`;
+  });
+
+  if (r.general_comments) {
+    html += `<div class="detail-item full"><div class="detail-key">General Comments</div><div class="detail-val comment">${r.general_comments}</div></div>`;
+  }
+
+  document.getElementById('modal-grid').innerHTML = html;
+  document.getElementById('row-modal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target.id === 'row-modal') document.getElementById('row-modal').classList.remove('open');
+}
+function closeModalDirect() { document.getElementById('row-modal').classList.remove('open'); }
+
+// ===== EXPORT PDF =====
+function exportReport() {
+  const total = filteredData.length;
+  const deceased = filteredData.filter(r => r.outcome === 'Deceased').length;
+  const notFound = filteredData.filter(r => r.outcome === 'Not found').length;
+  const pctDec = total > 0 ? ((deceased / total) * 100).toFixed(1) : 0;
+
+  // Category breakdown
+  const cats = {};
+  filteredData.forEach(r => { if (r.category) cats[r.category] = (cats[r.category]||0)+1; });
+  const catRows = Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,10)
+    .map(([k,v]) => `<tr><td>${k}</td><td>${v}</td><td>${((v/total)*100).toFixed(1)}%</td></tr>`).join('');
+
+  // Distance breakdown
+  const dists = {};
+  filteredData.forEach(r => { if (r.distance_travelled && r.distance_travelled !== 'Select') dists[r.distance_travelled] = (dists[r.distance_travelled]||0)+1; });
+  const distRows = Object.entries(dists).sort((a,b)=>b[1]-a[1]).slice(0,10)
+    .map(([k,v]) => `<tr><td>${k}</td><td>${v}</td><td>${((v/total)*100).toFixed(1)}%</td></tr>`).join('');
+
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html><head><title>SAR Toolkit — LPB Report</title>
+  <style>
+    body { font-family: Arial, sans-serif; font-size: 12px; margin: 30px; color: #222; }
+    h1 { font-size: 20px; color: #1a1a2e; margin-bottom: 4px; }
+    h2 { font-size: 14px; color: #333; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin-top: 20px; }
+    .stats { display: flex; gap: 30px; margin: 16px 0; }
+    .stat { text-align: center; }
+    .stat .val { font-size: 28px; font-weight: bold; color: #c8860a; }
+    .stat .lbl { font-size: 11px; color: #666; text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th { background: #f0f0f0; padding: 6px 10px; text-align: left; font-size: 11px; text-transform: uppercase; }
+    td { padding: 5px 10px; border-bottom: 1px solid #eee; }
+    .footer { margin-top: 30px; font-size: 10px; color: #999; }
+    @media print { body { margin: 10mm; } }
+  </style></head><body>
+  <h1>SAR Toolkit — LPB Query Report</h1>
+  <p style="color:#666;font-size:11px">Generated ${new Date().toLocaleString('en-AU')} · ${total} records in current filter</p>
+  <div class="stats">
+    <div class="stat"><div class="val">${total}</div><div class="lbl">Total Records</div></div>
+    <div class="stat"><div class="val">${deceased}</div><div class="lbl">Deceased</div></div>
+    <div class="stat"><div class="val">${pctDec}%</div><div class="lbl">% Deceased</div></div>
+    <div class="stat"><div class="val">${notFound}</div><div class="lbl">Not Found</div></div>
+  </div>
+  <h2>Category Breakdown</h2>
+  <table><thead><tr><th>Category</th><th>Count</th><th>%</th></tr></thead><tbody>${catRows}</tbody></table>
+  <h2>Distance Travelled</h2>
+  <table><thead><tr><th>Distance</th><th>Count</th><th>%</th></tr></thead><tbody>${distRows}</tbody></table>
+  <div class="footer">SAR Toolkit · LPB Dataset · Australian Lost Person Behaviour Research</div>
+  <script>window.onload=function(){window.print();}<\/script>
+  </body></html>`);
+  win.document.close();
+}
+
+// ===== LPB STATS CALCULATOR =====
+function populateLPBStatsCategoryDropdown() {
+  const sel = document.getElementById('lpb-stat-cat');
+  const cats = [...new Set(allData.map(r => r.category).filter(Boolean))].sort();
+  cats.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o); });
+}
+
+function calcLPBStats() {
+  const cat = document.getElementById('lpb-stat-cat').value;
+  if (!cat) return;
+  const subset = allData.filter(r => r.category === cat);
+  const n = subset.length;
+  if (!n) return;
+
+  const deceased = subset.filter(r => r.outcome === 'Deceased').length;
+  const alone = subset.filter(r => r.alone_or_with === 'Alone').length;
+
+  document.getElementById('lpb-n').textContent = n;
+  document.getElementById('lpb-pct-dec').textContent = ((deceased/n)*100).toFixed(1)+'%';
+  document.getElementById('lpb-pct-alone').textContent = ((alone/n)*100).toFixed(1)+'%';
+
+  // Distance distribution
+  const distOrder = ['100m','200m','300m','400m','500m','600m','700m','800m','900m',
+    '1k - 2k','2k - 3k','3k -4k','4k-5k','5k -6k','7k - 8k','8k - 9k',
+    '9k - 10k','10k -15k','15k - 20k','20k - 30k','30k - 40k','Over 40k'];
+  const dists = {};
+  subset.forEach(r => { if (r.distance_travelled && r.distance_travelled !== 'Select') dists[r.distance_travelled] = (dists[r.distance_travelled]||0)+1; });
+  const maxCount = Math.max(...Object.values(dists), 1);
+  const barsEl = document.getElementById('lpb-stat-bars');
+  barsEl.innerHTML = distOrder.filter(d => dists[d]).map(d => `
+    <div class="lpb-stat-row">
+      <div class="lpb-stat-name">${d}</div>
+      <div class="lpb-stat-bar"><div class="lpb-stat-fill" style="width:${(dists[d]/maxCount*100).toFixed(1)}%"></div></div>
+      <div class="lpb-stat-pct">${((dists[d]/n)*100).toFixed(0)}%</div>
+    </div>
+  `).join('');
+
+  document.getElementById('lpb-stat-results').style.display = 'block';
+}
+
+// ===== CALCULATIONS =====
+
+// TSD
+function calcTSD() {
+  const d = parseFloat(document.getElementById('tsd-dist').value);
+  const s = parseFloat(document.getElementById('tsd-speed').value);
+  const t = parseFloat(document.getElementById('tsd-time').value);
+  const res = document.getElementById('tsd-result');
+  const val = document.getElementById('tsd-result-val');
+  const sub = document.getElementById('tsd-result-sub');
+
+  const filled = [!isNaN(d), !isNaN(s), !isNaN(t)].filter(Boolean).length;
+  if (filled < 2) { res.classList.remove('show'); return; }
+
+  res.classList.add('show');
+  if (isNaN(d) && !isNaN(s) && !isNaN(t)) {
+    const dist = s * t;
+    val.textContent = dist.toFixed(2) + ' km';
+    sub.textContent = 'Distance = Speed × Time';
+    document.getElementById('tsd-dist').value = dist.toFixed(2);
+  } else if (isNaN(s) && !isNaN(d) && !isNaN(t)) {
+    const speed = d / t;
+    val.textContent = speed.toFixed(2) + ' km/h';
+    sub.textContent = 'Speed = Distance ÷ Time';
+    document.getElementById('tsd-speed').value = speed.toFixed(2);
+  } else if (isNaN(t) && !isNaN(d) && !isNaN(s)) {
+    const time = d / s;
+    const hrs = Math.floor(time);
+    const mins = Math.round((time - hrs) * 60);
+    val.textContent = time.toFixed(2) + ' hrs';
+    sub.textContent = `Time = Distance ÷ Speed  (${hrs}h ${mins}m)`;
+    document.getElementById('tsd-time').value = time.toFixed(2);
+  } else {
+    res.classList.remove('show');
+  }
+}
+function clearTSD() {
+  ['tsd-dist','tsd-speed','tsd-time'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('tsd-result').classList.remove('show');
+}
+
+// POA
+function calcPOA() {
+  const segs = document.querySelectorAll('.poa-seg');
+  let total = 0;
+  segs.forEach(seg => {
+    const v = parseFloat(seg.querySelectorAll('input')[1].value) || 0;
+    total += v;
+  });
+  document.getElementById('poa-total').textContent = total.toFixed(1) + '%';
+  const status = document.getElementById('poa-status');
+  if (Math.abs(total - 100) < 0.1) {
+    status.textContent = '✓ POA sums to 100% — valid distribution';
+    status.style.color = 'var(--green)';
+  } else if (total > 100) {
+    status.textContent = `⚠ Over by ${(total-100).toFixed(1)}% — reduce segment values`;
+    status.style.color = 'var(--red)';
+  } else {
+    status.textContent = `${(100-total).toFixed(1)}% remaining to assign`;
+    status.style.color = 'var(--text3)';
+  }
+}
+function addPOASegment() {
+  const container = document.getElementById('poa-segments');
+  const n = container.querySelectorAll('.poa-seg').length + 1;
+  const div = document.createElement('div');
+  div.className = 'calc-row poa-seg';
+  div.innerHTML = `<div class="calc-field"><label>&nbsp;</label><input class="calc-input" value="Segment ${n}" placeholder="Name"></div>
+    <div class="calc-field"><label>&nbsp;</label><input class="calc-input" type="number" min="0" max="100" placeholder="0" oninput="calcPOA()"></div>`;
+  container.appendChild(div);
+}
+
+// POD
+function calcPOD() {
+  const W = parseFloat(document.getElementById('pod-w').value);
+  const L = parseFloat(document.getElementById('pod-l').value);
+  const A = parseFloat(document.getElementById('pod-a').value);
+  const res = document.getElementById('pod-result');
+  if (isNaN(W) || isNaN(L) || isNaN(A) || A === 0) { res.classList.remove('show'); return; }
+  const coverage = (W * L) / A;
+  const pod = 1 - Math.exp(-coverage);
+  res.classList.add('show');
+  document.getElementById('pod-result-val').textContent = (pod * 100).toFixed(1) + '%';
+  document.getElementById('pod-result-sub').textContent =
+    `Coverage factor C = ${coverage.toFixed(3)} · Formula: POD = 1 − e^(−C)`;
+}
+
+// SWEEP WIDTH
+function calcSweep() {
+  const W = parseFloat(document.getElementById('sw-width').value);
+  const C = parseFloat(document.getElementById('sw-coverage').value);
+  const A = parseFloat(document.getElementById('sw-area').value);
+  const res = document.getElementById('sweep-results');
+  if (isNaN(W) || isNaN(C) || C === 0) { res.style.display = 'none'; return; }
+  const spacing = W / C;
+  res.style.display = 'grid';
+  document.getElementById('sw-spacing').textContent = spacing.toFixed(1) + 'm';
+  if (!isNaN(A) && A > 0) {
+    const trackLen = A / spacing;
+    const pod = 1 - Math.exp(-(W * trackLen / A));
+    document.getElementById('sw-tracklen').textContent = (trackLen/1000).toFixed(2);
+    document.getElementById('sw-pod').textContent = (pod*100).toFixed(1)+'%';
+  } else {
+    document.getElementById('sw-tracklen').textContent = '—';
+    document.getElementById('sw-pod').textContent = '—';
+  }
+}
+
+// RESOURCE PLANNING
+function calcResources() {
+  const areaKm2 = parseFloat(document.getElementById('rp-area').value);
+  const spacingM = parseFloat(document.getElementById('rp-spacing').value);
+  const speedKmh = parseFloat(document.getElementById('rp-speed').value);
+  const people = parseFloat(document.getElementById('rp-people').value);
+  const res = document.getElementById('rp-results');
+  if (isNaN(areaKm2) || isNaN(spacingM) || isNaN(speedKmh) || spacingM === 0 || speedKmh === 0) {
+    res.style.display = 'none'; return;
+  }
+  const areaM2 = areaKm2 * 1e6;
+  const totalTrackM = areaM2 / spacingM;
+  const totalTrackKm = totalTrackM / 1000;
+  const personHours = totalTrackKm / speedKmh;
+  res.style.display = 'grid';
+  document.getElementById('rp-total-track').textContent = totalTrackKm.toFixed(1);
+  if (!isNaN(people) && people > 0) {
+    const hours = personHours / people;
+    document.getElementById('rp-hours').textContent = hours.toFixed(1);
+  } else {
+    document.getElementById('rp-hours').textContent = '—';
+  }
+  document.getElementById('rp-person-hrs').textContent = personHours.toFixed(1);
+}
+
+// ===== GPS CONVERTER =====
+let gpsConverting = false;
+
+function parseDDInput(latStr, lonStr) {
+  const lat = parseFloat(latStr);
+  const lon = parseFloat(lonStr);
+  if (isNaN(lat) || isNaN(lon)) return null;
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+  return { lat, lon };
+}
+
+function parseDDMInput(latStr, lonStr) {
+  // Accepts: "19° 15.5005' S" or "19 15.5005 S" or "-19 15.5005"
+  function parseDDM(str) {
+    if (!str) return null;
+    str = str.trim();
+    const neg = /S|W/i.test(str) || str.startsWith('-');
+    str = str.replace(/[°'"NSEW\-]/gi, ' ').trim();
+    const parts = str.trim().split(/\s+/);
+    if (parts.length < 2) return null;
+    const deg = parseFloat(parts[0]);
+    const min = parseFloat(parts[1]);
+    if (isNaN(deg) || isNaN(min)) return null;
+    const dd = deg + min / 60;
+    return neg ? -dd : dd;
+  }
+  const lat = parseDDM(latStr);
+  const lon = parseDDM(lonStr);
+  if (lat === null || lon === null) return null;
+  return { lat, lon };
+}
+
+function parseDMSInput(latStr, lonStr) {
+  function parseDMS(str) {
+    if (!str) return null;
+    str = str.trim();
+    const neg = /S|W/i.test(str) || str.startsWith('-');
+    str = str.replace(/[°'"NSEW\-]/gi, ' ').trim();
+    const parts = str.trim().split(/\s+/);
+    if (parts.length < 3) return null;
+    const deg = parseFloat(parts[0]);
+    const min = parseFloat(parts[1]);
+    const sec = parseFloat(parts[2]);
+    if (isNaN(deg) || isNaN(min) || isNaN(sec)) return null;
+    const dd = deg + min / 60 + sec / 3600;
+    return neg ? -dd : dd;
+  }
+  const lat = parseDMS(latStr);
+  const lon = parseDMS(lonStr);
+  if (lat === null || lon === null) return null;
+  return { lat, lon };
+}
+
+function ddToDDM(dd) {
+  const abs = Math.abs(dd);
+  const deg = Math.floor(abs);
+  const min = (abs - deg) * 60;
+  return { deg, min };
+}
+
+function ddToDMS(dd) {
+  const abs = Math.abs(dd);
+  const deg = Math.floor(abs);
+  const minFull = (abs - deg) * 60;
+  const min = Math.floor(minFull);
+  const sec = (minFull - min) * 60;
+  return { deg, min, sec };
+}
+
+function formatDDM(lat, lon) {
+  const latDir = lat >= 0 ? 'N' : 'S';
+  const lonDir = lon >= 0 ? 'E' : 'W';
+  const lm = ddToDDM(lat);
+  const lnm = ddToDDM(lon);
+  return {
+    lat: `${lm.deg}° ${lm.min.toFixed(4)}' ${latDir}`,
+    lon: `${lnm.deg}° ${lnm.min.toFixed(4)}' ${lonDir}`
+  };
+}
+
+function formatDMS(lat, lon) {
+  const latDir = lat >= 0 ? 'N' : 'S';
+  const lonDir = lon >= 0 ? 'E' : 'W';
+  const ld = ddToDMS(lat);
+  const lnd = ddToDMS(lon);
+  return {
+    lat: `${ld.deg}° ${ld.min}' ${ld.sec.toFixed(2)}" ${latDir}`,
+    lon: `${lnd.deg}° ${lnd.min}' ${lnd.sec.toFixed(2)}" ${lonDir}`
+  };
+}
+
+function setGPSFields(coords) {
+  if (!coords) return;
+  const { lat, lon } = coords;
+  const ddm = formatDDM(lat, lon);
+  const dms = formatDMS(lat, lon);
+
+  document.getElementById('dd-lat').value = lat.toFixed(6);
+  document.getElementById('dd-lon').value = lon.toFixed(6);
+  document.getElementById('ddm-lat').value = ddm.lat;
+  document.getElementById('ddm-lon').value = ddm.lon;
+  document.getElementById('dms-lat').value = dms.lat;
+  document.getElementById('dms-lon').value = dms.lon;
+}
+
+function convertFromDD() {
+  if (gpsConverting) return;
+  gpsConverting = true;
+  const coords = parseDDInput(
+    document.getElementById('dd-lat').value,
+    document.getElementById('dd-lon').value
+  );
+  if (coords) {
+    const ddm = formatDDM(coords.lat, coords.lon);
+    const dms = formatDMS(coords.lat, coords.lon);
+    document.getElementById('ddm-lat').value = ddm.lat;
+    document.getElementById('ddm-lon').value = ddm.lon;
+    document.getElementById('dms-lat').value = dms.lat;
+    document.getElementById('dms-lon').value = dms.lon;
+  }
+  gpsConverting = false;
+}
+
+function convertFromDDM() {
+  if (gpsConverting) return;
+  gpsConverting = true;
+  const coords = parseDDMInput(
+    document.getElementById('ddm-lat').value,
+    document.getElementById('ddm-lon').value
+  );
+  if (coords) {
+    const dms = formatDMS(coords.lat, coords.lon);
+    document.getElementById('dd-lat').value = coords.lat.toFixed(6);
+    document.getElementById('dd-lon').value = coords.lon.toFixed(6);
+    document.getElementById('dms-lat').value = dms.lat;
+    document.getElementById('dms-lon').value = dms.lon;
+  }
+  gpsConverting = false;
+}
+
+function convertFromDMS() {
+  if (gpsConverting) return;
+  gpsConverting = true;
+  const coords = parseDMSInput(
+    document.getElementById('dms-lat').value,
+    document.getElementById('dms-lon').value
+  );
+  if (coords) {
+    const ddm = formatDDM(coords.lat, coords.lon);
+    document.getElementById('dd-lat').value = coords.lat.toFixed(6);
+    document.getElementById('dd-lon').value = coords.lon.toFixed(6);
+    document.getElementById('ddm-lat').value = ddm.lat;
+    document.getElementById('ddm-lon').value = ddm.lon;
+  }
+  gpsConverting = false;
+}
+
+function clearGPS() {
+  ['dd-lat','dd-lon','ddm-lat','ddm-lon','dms-lat','dms-lon'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+}
+
+// ===== INIT =====
+loadData();
+</script>
+</body>
+</html>
